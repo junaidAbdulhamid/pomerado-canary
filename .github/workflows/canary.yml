@@ -1,0 +1,36 @@
+name: canary
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Daily 15:17 UTC. Runs the local simulator only. It does not call Pomerado.
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: simulator sweep
+        if: github.event_name != 'push'
+        run: PYTHONPATH=src python -m canary run --mode sim --seed ${{ github.run_id }} --repeats 2
+      - name: dashboard
+        run: PYTHONPATH=src python -m canary dashboard
+      - name: commit scheduled sweep
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "pomerado-canary"
+          git config user.email "canary@users.noreply.github.com"
+          git add data/runs.jsonl data/summary.json docs/index.html
+          git diff --cached --quiet || git commit -m "Record the scheduled simulator sweep"
+          git push

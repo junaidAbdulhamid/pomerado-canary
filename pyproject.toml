@@ -1,0 +1,18 @@
+[project]
+name = "pomerado-canary"
+version = "0.1.0"
+description = "Read-only monitor for Pomerado site tools: pass rate, latency, repairs, and silent failures."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Junaid Abdulhamid"}]
+
+[project.scripts]
+canary = "canary.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

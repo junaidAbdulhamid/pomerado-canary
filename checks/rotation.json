@@ -1,0 +1,62 @@
+{
+  "notes": "Live checks are read-only and login-free. The committed demo does not call Pomerado again; it replays the attempts already made on 2026-11-30. A later `python -m canary run --mode live --max-live 1` makes at most one new run.",
+  "checks": [
+    {
+      "id": "wefunder-live-offerings",
+      "site": "Wefunder",
+      "site_url": "https://wefunder.com",
+      "tool_id": "tool_01e522895c489791e6c6e588caac4c23",
+      "tool_name": "List live offerings",
+      "effect": "read",
+      "input": {"limit": 2},
+      "intent": "List two currently live public community rounds to check a read-only site tool still returns company names.",
+      "golden": {
+        "require_keys": ["offerings", "has_more"],
+        "types": {"offerings": "array", "has_more": "bool"},
+        "non_empty": ["offerings"],
+        "item_keys": {"offerings": ["company_name", "url"]}
+      }
+    },
+    {
+      "id": "mcmaster-hex-nut",
+      "site": "McMaster-Carr",
+      "site_url": "https://www.mcmaster.com",
+      "tool_id": "tool_016bc6a431d13dece49cd58ccdcd4f95",
+      "tool_name": "Look up catalog products",
+      "effect": "read",
+      "input": {"query": "18-8 stainless steel hex nut", "limit": 2},
+      "intent": "Look up two public catalog rows for a stainless hex nut to check a read-only product tool.",
+      "golden": {
+        "require_keys": ["products", "applied_query", "has_more"],
+        "types": {"products": "array", "applied_query": "string", "has_more": "bool"},
+        "non_empty_strings": ["applied_query"],
+        "non_empty_unless_reason": {"field": "products", "reason_field": "empty_result_reason"},
+        "item_keys": {"products": ["part_number", "product_name"]}
+      }
+    },
+    {
+      "id": "google-flights-sfo-jfk",
+      "site": "Google Flights",
+      "site_url": "https://flights.google.com",
+      "tool_id": "tool_3cf29a026120f98fc81bc19ea08b022b",
+      "tool_name": "Search one-way flights",
+      "effect": "read",
+      "input": {
+        "origin": "SFO",
+        "destination": "JFK",
+        "departure_date": "2026-12-04",
+        "adults": 1,
+        "cabin": "economy",
+        "stops": "nonstop",
+        "limit": 2
+      },
+      "intent": "Read two public nonstop one-way fares from SFO to JFK to check a read-only flight tool.",
+      "golden": {
+        "require_keys": ["flights", "origin", "destination", "has_more"],
+        "types": {"flights": "array", "origin": "string", "destination": "string", "has_more": "bool"},
+        "non_empty_unless_reason": {"field": "flights", "reason_field": "empty_results_reason"},
+        "item_keys": {"flights": ["airline"]}
+      }
+    }
+  ]
+}

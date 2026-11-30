@@ -1,0 +1,41 @@
+{
+  "runs": 11,
+  "by_source": {
+    "live": {
+      "runs": 0,
+      "access_blocked": 3,
+      "pass": 0,
+      "silent_failure": 0,
+      "error": 0,
+      "timeout": 0,
+      "other": 0,
+      "pass_rate": null,
+      "latency_ms": {
+        "min": 61,
+        "median": 116,
+        "max": 156
+      },
+      "repairs_observed": 0,
+      "repairs_timed": 0,
+      "median_repair_ms": null
+    },
+    "sim": {
+      "runs": 8,
+      "access_blocked": 0,
+      "pass": 4,
+      "silent_failure": 2,
+      "error": 2,
+      "timeout": 0,
+      "other": 0,
+      "pass_rate": 0.5,
+      "latency_ms": {
+        "min": 298,
+        "median": 449,
+        "max": 2838
+      },
+      "repairs_observed": 2,
+      "repairs_timed": 2,
+      "median_repair_ms": 2276
+    }
+  }
+}

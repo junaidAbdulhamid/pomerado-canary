@@ -1,0 +1,32 @@
+{
+  "observed_at": "2026-11-30T03:34:48Z",
+  "request": "GET /v1/tools?limit=20",
+  "http_status": 200,
+  "tools_returned": 20,
+  "next_cursor_present": true,
+  "notice_code": "sign_in_to_see_all_tools",
+  "effect_read": 20,
+  "login_required": 0,
+  "tools": [
+    {"site": "BBB", "name": "Read business profile"},
+    {"site": "Instacart", "name": "List delivery stores"},
+    {"site": "LeadGenius", "name": "Research company profile"},
+    {"site": "T-Mobile", "name": "Check iPhone Duo shipping"},
+    {"site": "Riverside Oaks", "name": "List public tee times"},
+    {"site": "Snowbus", "name": "Get transfer quotes"},
+    {"site": "Homecenter", "name": "Comparar precios de cemento"},
+    {"site": "Google Maps", "name": "Search flights"},
+    {"site": "Japan Centre", "name": "Search shop products"},
+    {"site": "McMaster-Carr", "name": "Look up catalog products"},
+    {"site": "Qanot Sharq", "name": "Get publicly named people"},
+    {"site": "Agoda", "name": "Search hotels near landmark"},
+    {"site": "Palindrome", "name": "Inspect public health scope"},
+    {"site": "Turkish Airlines", "name": "Search award flights"},
+    {"site": "Wefunder", "name": "List live offerings"},
+    {"site": "Sheng Siong Online", "name": "Search grocery products"},
+    {"site": "The Coast Golf Club", "name": "List public tee times"},
+    {"site": "Debenhams", "name": "Search UK catalogue"},
+    {"site": "eBag", "name": "Search grocery products"},
+    {"site": "Fantasy H2H", "name": "Get tournament data"}
+  ]
+}

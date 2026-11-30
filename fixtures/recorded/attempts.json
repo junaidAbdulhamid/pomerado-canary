@@ -1,0 +1,45 @@
+{
+  "description": "Read-only Pomerado calls made from this project on 2026-11-30. Latencies are client wall time. No job id is stored. These attempts were refused before a job existed, so they are not a pass rate.",
+  "observed_on": "2026-11-30",
+  "attempts": [
+    {
+      "check_id": "wefunder-live-offerings",
+      "transport": "rest",
+      "http_status": 401,
+      "latency_ms": 156,
+      "body": {
+        "error": {
+          "code": "sign_in_required",
+          "message": "This needs a signed-in Pomerado account.",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "check_id": "mcmaster-hex-nut",
+      "transport": "rest",
+      "http_status": 401,
+      "latency_ms": 61,
+      "body": {
+        "error": {
+          "code": "sign_in_required",
+          "message": "This needs a signed-in Pomerado account.",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "check_id": "google-flights-sfo-jfk",
+      "transport": "mcp-keyless",
+      "http_status": 200,
+      "latency_ms": 116,
+      "body": {
+        "error": {
+          "code": "sign_in_required",
+          "message": "This needs a signed-in Pomerado account.",
+          "retryable": false
+        }
+      }
+    }
+  ]
+}

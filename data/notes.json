@@ -1,0 +1,5 @@
+{
+  "untimed_attempt": "A fourth keyless MCP call, run_read_only_website_tool on the Wefunder tool, returned sign_in_required. Its latency was not recorded, so it is not in the table.",
+  "find_tools": "On the keyless MCP, find_website_tool for a Google Flights search returned public read-only tools with login_required false, including Search one-way flights. Running that tool was still refused.",
+  "hn_figures": "A Launch HN comment mentioned an error rate and an auto-repair rate. This project does not repeat those figures as measurements."
+}

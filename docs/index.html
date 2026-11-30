@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pomerado Canary</title>
+  <meta name="description" content="Read-only monitor for Pomerado site tools. Pass rate, latency, repairs, and silent failures, labeled by source.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,450;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f3ecdf;
+      --ink: #1c1915;
+      --muted: #5e574c;
+      --line: #d9d0c1;
+      --card: #fffaf2;
+      --canary: #e2a100;
+      --pass: #1d6b45;
+      --silent: #8a5a10;
+      --bad: #8e2f2f;
+      --live: #1e3a5f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1200px 400px at 10% -10%, rgba(226,161,0,.18), transparent 50%),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Newsreader", "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 72px; }
+    header.top {
+      display: flex; justify-content: space-between; gap: 16px; align-items: end;
+      border-bottom: 1px solid var(--ink); padding-bottom: 16px;
+    }
+    .mark { font-family: "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .14em; font-size: 12px; }
+    h1 { font-weight: 600; font-size: clamp(40px, 6vw, 68px); line-height: .92; margin: 8px 0 0; }
+    h1 em { font-style: italic; color: #8a6400; }
+    .stripe { height: 8px; background: linear-gradient(90deg, var(--canary), #f6d56a 40%, var(--ink)); margin: 0 0 22px; }
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+    .panel { background: var(--card); border: 1px solid var(--line); padding: 18px 18px 8px; box-shadow: 4px 4px 0 rgba(28,25,21,.06); }
+    .panel.live { border-top: 6px solid var(--live); }
+    .panel.sim { border-top: 6px solid var(--canary); }
+    .kicker { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+    h2 { margin: 4px 0 8px; font-size: 28px; }
+    .lede { color: var(--muted); margin-top: 0; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 14px 0 18px; }
+    .stats span { display: block; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .stats strong { font-size: 22px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 28px; background: var(--card); }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 16px; }
+    th { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .tag, .verdict { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border: 1px solid var(--line); }
+    .verdict.pass { color: var(--pass); border-color: var(--pass); }
+    .verdict.silent_failure { color: var(--silent); border-color: var(--silent); }
+    .verdict.error, .verdict.access_blocked, .verdict.timeout { color: var(--bad); border-color: var(--bad); }
+    .bar { display: block; height: 4px; margin-top: 6px; background: var(--canary); }
+    .catalog { margin-top: 28px; }
+    .catalog ol { columns: 2; padding-left: 18px; margin: 8px 0 0; }
+    .catalog li { break-inside: avoid; margin: 0 0 6px; }
+    .catalog li span { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 16px; }
+    a { color: var(--live); }
+    @media (max-width: 800px) {
+      header.top { display: block; }
+      .panels, .catalog ol { grid-template-columns: 1fr; columns: 1; }
+      .panels { display: block; }
+      .panel { margin-bottom: 12px; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stripe"></div>
+  <main>
+    <header class="top">
+      <div>
+        <div class="mark">READ ONLY · NO WRITES · JOB IDS OMITTED</div>
+        <h1>Pomerado <em>Canary</em></h1>
+      </div>
+      <p class="mark">Measured runs only.<br>Sources are never blended.</p>
+    </header>
+    <p class="lede">A scheduled monitor for Pomerado site tools. It logs pass rate, latency, and repair time, and it flags a success whose payload fails a golden-output check. Pomerado calls below are the ones this repo actually made. The simulator is a separate clock.</p>
+    <div class="panels">
+      <section class="panel live">
+        <p class="kicker">Pomerado, keyless</p>
+        <h2>No completed tool run.</h2>
+        <p class="lede">Pass rate not measured. Median repair not observed. Refusals before a job are not a pass rate: 3 instrumented attempts came back <code>sign_in_required</code>.</p>
+        <div class="stats">
+          <div><span>Completed runs</span><strong>0</strong></div>
+          <div><span>Access refused</span><strong>3</strong></div>
+          <div><span>Passed golden</span><strong>not measured</strong></div>
+          <div><span>Median repair</span><strong>not observed</strong></div>
+        </div>
+      </section>
+      
+        <section class="panel sim">
+          <p class="kicker">Local simulator</p>
+          <h2>Not Pomerado. Same checker.</h2>
+          <p class="lede">A deterministic stand-in breaks a selector, repairs it, or returns an empty success. Golden checks score that payload. These numbers are not Pomerado's reliability.</p>
+          <div class="stats">
+            <div><span>Runs</span><strong>8</strong></div>
+            <div><span>Passed golden</span><strong>4 of 8 (50%)</strong></div>
+            <div><span>Silent failures</span><strong>2</strong></div>
+            <div><span>Median latency</span><strong>449 ms</strong></div>
+            <div><span>Repairs timed</span><strong>2</strong></div>
+            <div><span>Median repair</span><strong>2276 ms</strong></div>
+          </div>
+        </section>
+        
+    </div>
+    <table>
+      <thead>
+        <tr><th>Source</th><th>Check</th><th>Transport</th><th>Latency ms</th><th>Status</th><th>Repair ms</th><th>Verdict</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class='tag live'>live</span></td><td>Wefunder<div class='muted'>List live offerings</div></td><td>rest</td><td class='num'>156</td><td>sign_in_required</td><td>—</td><td><span class='verdict access_blocked'>access_blocked</span></td></tr><tr><td><span class='tag live'>live</span></td><td>McMaster-Carr<div class='muted'>Look up catalog products</div></td><td>rest</td><td class='num'>61</td><td>sign_in_required</td><td>—</td><td><span class='verdict access_blocked'>access_blocked</span></td></tr><tr><td><span class='tag live'>live</span></td><td>Google Flights<div class='muted'>Search one-way flights</div></td><td>mcp-keyless</td><td class='num'>116</td><td>sign_in_required</td><td>—</td><td><span class='verdict access_blocked'>access_blocked</span></td></tr><tr><td><span class='tag sim'>sim</span></td><td>Harbor Books<div class='muted'>Search catalog</div></td><td>simulator</td><td class='num'>362<span class="bar" style="width:13%"></span></td><td>succeeded</td><td>—</td><td><span class='verdict pass'>pass</span></td></tr><tr><td><span class='tag sim'>sim</span></td><td>Northwind Auto<div class='muted'>List public inventory</div></td><td>simulator</td><td class='num'>2522<span class="bar" style="width:89%"></span></td><td>succeeded</td><td>2204</td><td><span class='verdict pass'>pass</span></td></tr><tr><td><span class='tag sim'>sim</span></td><td>Metro Transit<div class='muted'>Next departures</div></td><td>simulator</td><td class='num'>486<span class="bar" style="width:17%"></span></td><td>succeeded</td><td>—</td><td><span class='verdict silent_failure'>silent_failure</span></td></tr><tr><td><span class='tag sim'>sim</span></td><td>Lumen Labs<div class='muted'>Read public spec</div></td><td>simulator</td><td class='num'>412<span class="bar" style="width:15%"></span></td><td>failed</td><td>—</td><td><span class='verdict error'>error</span></td></tr><tr><td><span class='tag sim'>sim</span></td><td>Harbor Books<div class='muted'>Search catalog</div></td><td>simulator</td><td class='num'>298<span class="bar" style="width:11%"></span></td><td>succeeded</td><td>—</td><td><span class='verdict pass'>pass</span></td></tr><tr><td><span class='tag sim'>sim</span></td><td>Northwind Auto<div class='muted'>List public inventory</div></td><td>simulator</td><td class='num'>2838<span class="bar" style="width:100%"></span></td><td>succeeded</td><td>2348</td><td><span class='verdict pass'>pass</span></td></tr><tr><td><span class='tag sim'>sim</span></td><td>Metro Transit<div class='muted'>Next departures</div></td><td>simulator</td><td class='num'>344<span class="bar" style="width:12%"></span></td><td>succeeded</td><td>—</td><td><span class='verdict silent_failure'>silent_failure</span></td></tr><tr><td><span class='tag sim'>sim</span></td><td>Lumen Labs<div class='muted'>Read public spec</div></td><td>simulator</td><td class='num'>493<span class="bar" style="width:17%"></span></td><td>failed</td><td>—</td><td><span class='verdict error'>error</span></td></tr>
+      </tbody>
+    </table>
+    <section class="catalog">
+      <p class="kicker">Catalog probe 2026-11-30T03:34:48Z</p>
+      <h2>GET /v1/tools?limit=20 → HTTP 200</h2>
+      <p class="lede">20 tools on the first page. Effect read: 20. Login required: 0. Notice <code>sign_in_to_see_all_tools</code>. A next page cursor was present. On the keyless MCP, find_website_tool for a Google Flights search returned public read-only tools with login_required false, including Search one-way flights. Running that tool was still refused. A fourth keyless MCP call, run_read_only_website_tool on the Wefunder tool, returned sign_in_required. Its latency was not recorded, so it is not in the table.</p>
+      <ol><li><span>BBB</span> Read business profile</li>
+<li><span>Instacart</span> List delivery stores</li>
+<li><span>LeadGenius</span> Research company profile</li>
+<li><span>T-Mobile</span> Check iPhone Duo shipping</li>
+<li><span>Riverside Oaks</span> List public tee times</li>
+<li><span>Snowbus</span> Get transfer quotes</li>
+<li><span>Homecenter</span> Comparar precios de cemento</li>
+<li><span>Google Maps</span> Search flights</li>
+<li><span>Japan Centre</span> Search shop products</li>
+<li><span>McMaster-Carr</span> Look up catalog products</li>
+<li><span>Qanot Sharq</span> Get publicly named people</li>
+<li><span>Agoda</span> Search hotels near landmark</li>
+<li><span>Palindrome</span> Inspect public health scope</li>
+<li><span>Turkish Airlines</span> Search award flights</li>
+<li><span>Wefunder</span> List live offerings</li>
+<li><span>Sheng Siong Online</span> Search grocery products</li>
+<li><span>The Coast Golf Club</span> List public tee times</li>
+<li><span>Debenhams</span> Search UK catalogue</li>
+<li><span>eBag</span> Search grocery products</li>
+<li><span>Fantasy H2H</span> Get tournament data</li></ol>
+    </section>
+    <footer>
+      <p>A Launch HN comment mentioned an error rate and an auto-repair rate. This project does not repeat those figures as measurements. A silent failure here means the host said the run succeeded and the payload missed a declared field, came back empty without the tool's own empty-reason, or broke a type. Repair time is the gap from the first <code>repairing</code> observation to the terminal state, and only when that gap was actually timed.</p>
+      <p>Code and method: <a href="https://github.com/junaidAbdulhamid/pomerado-canary">github.com/junaidAbdulhamid/pomerado-canary</a>. Pomerado docs describe keyless runs; these calls were refused. Set <code>POMERADO_API_KEY</code> and run <code>python -m canary run --mode live --max-live 1</code> for one signed-in read-only run.</p>
+    </footer>
+  </main>
+</body>
+</html>
