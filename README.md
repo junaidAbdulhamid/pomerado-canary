@@ -94,6 +94,20 @@ Job ids are stripped before anything is written. Pomerado's docs say a keyless j
 - `fixtures/recorded/attempts.json` — the measured refusals
 - `docs/index.html` — the dashboard
 
+## Publish to GitHub
+
+This tree is ready to push. Creating `junaidAbdulhamid/pomerado-canary` from the agent did not succeed. On a machine whose `gh` session is Junaid's user account (not a GitHub App installation), from this directory:
+
+```bash
+gh repo create pomerado-canary --public --source=. --remote=github --push
+gh api --method POST repos/junaidAbdulhamid/pomerado-canary/pages \
+  -f build_type=legacy \
+  -f source[branch]=main \
+  -f source[path]=/docs
+```
+
+The credential available to cloud agents here is a GitHub App installation token. `GET /user` returns `Resource not accessible by integration`. `POST /user/repos` returns HTTP 403, and the response asks for `administration=write` and `repository_creation=write`. The app token that was present could see only `junaidAbdulhamid/Agentic-Rag-Application`. The Cursor GitHub connection that can read Junaid's repositories does not expose a create-repository call. No repository was created under any account.
+
 ## X
 
 `X_POST.md` is a three-post thread generated from `data/summary.json`. Publish it yourself. The live posts do not state a Pomerado pass rate.
