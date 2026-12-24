@@ -29,13 +29,13 @@
       "other": 0,
       "pass_rate": 0.5,
       "latency_ms": {
-        "min": 306,
-        "median": 445,
-        "max": 2754
+        "min": 282,
+        "median": 503,
+        "max": 2705
       },
       "repairs_observed": 2,
       "repairs_timed": 2,
-      "median_repair_ms": 2137
+      "median_repair_ms": 2144
     }
   }
 }
